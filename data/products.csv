@@ -1,0 +1,11 @@
+product_id,product_name,category,stock,reorder_level,lead_time_days,unit_price
+P001,Wireless Mouse,Accessories,180,35,7,650
+P002,Mechanical Keyboard,Accessories,75,20,10,2200
+P003,USB-C Hub,Accessories,42,25,14,1450
+P004,27-inch Monitor,Displays,28,10,12,18500
+P005,Laptop Stand,Furniture,16,18,8,3200
+P006,Webcam HD,Accessories,60,15,9,4200
+P007,Noise Cancelling Headset,Audio,34,12,14,7800
+P008,External SSD 1TB,Storage,21,8,18,9200
+P009,Power Bank 20K,Power,95,22,10,2800
+P010,Desk Lamp,Furniture,48,16,6,1800
