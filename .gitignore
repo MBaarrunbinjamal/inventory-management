@@ -1,5 +1,6 @@
 .streamlit/secrets.toml
 mailer_service/.env
+.env
 mailer_service/node_modules/
 __pycache__/
 *.pyc

@@ -1,9 +1,4 @@
-"""Explainable replenishment recommendation engine.
-
-This is an intentionally transparent decision engine for a semester project:
-it turns recent sales history into demand, risk and order recommendations.
-Every recommendation includes the values used, so it can be explained in a viva.
-"""
+"""Local inventory metrics and threshold alerts. Gemini provides purchase advice."""
 
 import numpy as np
 import pandas as pd
@@ -27,27 +22,5 @@ def enrich_inventory(products: pd.DataFrame, transactions: pd.DataFrame, days: i
         ["Critical", "Reorder Soon"],
         default="Healthy",
     )
-    result["suggested_order"] = np.maximum(0, np.ceil(result["reorder_point"] * 1.25 - result["stock"]).astype(int))
     result["inventory_value"] = result["stock"] * result["unit_price"]
-    result["recommendation"] = np.select(
-        [result["status"].eq("Critical"), result["status"].eq("Reorder Soon")],
-        ["Order immediately", "Plan replenishment"],
-        default="Monitor demand",
-    )
     return result, recent, sales
-
-
-def insight_summary(inventory: pd.DataFrame) -> list[str]:
-    """Create concise, explainable insights for the dashboard."""
-    if inventory.empty:
-        return ["No inventory records are available for analysis."]
-    alerts = inventory[inventory["status"] != "Healthy"]
-    critical = inventory[inventory["status"] == "Critical"]
-    top = inventory.sort_values("units_sold", ascending=False).iloc[0]
-    insights = [f"{len(alerts)} of {len(inventory)} SKUs need replenishment attention."]
-    insights.append(f"{len(critical)} SKU(s) are at or below their reorder level.")
-    insights.append(f"{top['product_name']} has the highest recent demand at {top['units_sold']:.0f} units sold.")
-    if not alerts.empty:
-        order_units = int(alerts["suggested_order"].sum())
-        insights.append(f"The current recommendation is to order approximately {order_units:,} units across alert SKUs.")
-    return insights

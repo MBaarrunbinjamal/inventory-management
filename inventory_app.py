@@ -6,8 +6,14 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 import streamlit as st
+from pathlib import Path
+from dotenv import load_dotenv
 
-from ai_module.replenishment import enrich_inventory, insight_summary
+from ai_module.replenishment import enrich_inventory
+from ai_module.gemini import generate_recommendations
+from inventory_stock import change_transaction
+
+load_dotenv(Path(__file__).with_name(".env"))
 
 try:
     import mysql.connector
@@ -261,21 +267,18 @@ def delete_product(product_id):
 
 
 def create_transaction(transaction_date, product_id, transaction_type, quantity, unit_price):
-    execute_mysql(
-        "INSERT INTO transactions (transaction_date, product_id, type, quantity, unit_price) VALUES (%s,%s,%s,%s,%s)",
-        (transaction_date, product_id, transaction_type, int(quantity), float(unit_price)),
-    )
+    change_transaction(mysql_connection, "create", date=transaction_date, product_id=product_id, kind=transaction_type, quantity=quantity, price=unit_price)
+    load_mysql_data.clear()
 
 
 def update_transaction(transaction_id, transaction_date, product_id, transaction_type, quantity, unit_price):
-    execute_mysql(
-        "UPDATE transactions SET transaction_date=%s, product_id=%s, type=%s, quantity=%s, unit_price=%s WHERE transaction_id=%s",
-        (transaction_date, product_id, transaction_type, int(quantity), float(unit_price), int(transaction_id)),
-    )
+    change_transaction(mysql_connection, "update", transaction_id=int(transaction_id), date=transaction_date, product_id=product_id, kind=transaction_type, quantity=quantity, price=unit_price)
+    load_mysql_data.clear()
 
 
 def delete_transaction(transaction_id):
-    execute_mysql("DELETE FROM transactions WHERE transaction_id=%s", (int(transaction_id),))
+    change_transaction(mysql_connection, "delete", transaction_id=int(transaction_id))
+    load_mysql_data.clear()
 
 
 def build_metrics(products, transactions, days):
@@ -310,7 +313,7 @@ def send_low_stock_notification(products, recipient):
                 "status": row.status,
                 "stock": int(row.stock),
                 "reorderPoint": round(float(row.reorder_point), 1),
-                "suggestedOrder": int(row.suggested_order),
+                "suggestedOrder": "See Gemini Insights",
             }
             for row in alerts.itertuples()
         ],
@@ -488,19 +491,19 @@ with tab1:
         top_sales = sales.groupby("product_id", as_index=False)["quantity"].sum().merge(products[["product_id", "product_name"]], on="product_id")
         top_sales = top_sales.sort_values("quantity", ascending=False).head(8).set_index("product_name")
         st.bar_chart(top_sales["quantity"])
-    st.subheader("Replenishment recommendations")
-    rec = products[products["suggested_order"] > 0][["product_name", "status", "stock", "reorder_point", "daily_demand", "suggested_order"]].sort_values("suggested_order", ascending=False)
+    st.subheader("Replenishment alerts")
+    rec = products[products["status"] != "Healthy"][["product_name", "status", "stock", "reorder_point", "daily_demand"]].sort_values("reorder_point", ascending=False)
     if rec.empty:
         st.success("All products are sufficiently stocked.")
     else:
-        st.dataframe(rec, width="stretch", hide_index=True, column_config={"daily_demand": st.column_config.NumberColumn("Avg daily demand", format="%.1f"), "reorder_point": st.column_config.NumberColumn("Reorder point", format="%.0f"), "suggested_order": st.column_config.NumberColumn("Suggested order", format="%d")})
+        st.dataframe(rec, width="stretch", hide_index=True, column_config={"daily_demand": st.column_config.NumberColumn("Avg daily demand", format="%.1f"), "reorder_point": st.column_config.NumberColumn("Reorder point", format="%.0f")})
 
 with tab2:
     st.subheader("Inventory table")
     st.markdown('<p class="section-note">Use the status filter to focus on urgent replenishment decisions.</p>', unsafe_allow_html=True)
     status_filter = st.multiselect("Filter status", ["Critical", "Reorder Soon", "Healthy"], default=["Critical", "Reorder Soon", "Healthy"])
     view = products[products["status"].isin(status_filter)].copy()
-    st.dataframe(view[["product_id", "product_name", "category", "stock", "reorder_level", "reorder_point", "status", "suggested_order", "inventory_value"]], width="stretch", hide_index=True, column_config={"inventory_value": st.column_config.NumberColumn("Inventory value", format="₹%.0f"), "reorder_point": st.column_config.NumberColumn("Reorder point", format="%.0f")})
+    st.dataframe(view[["product_id", "product_name", "category", "stock", "reorder_level", "reorder_point", "status", "inventory_value"]], width="stretch", hide_index=True, column_config={"inventory_value": st.column_config.NumberColumn("Inventory value", format="₹%.0f"), "reorder_point": st.column_config.NumberColumn("Reorder point", format="%.0f")})
     st.download_button("Download inventory report", view.to_csv(index=False).encode("utf-8"), "inventory_report.csv", "text/csv")
 
 with tab3:
@@ -666,28 +669,22 @@ with tab5:
                             st.error(f"Transaction delete nahi hua: {exc}")
 
 with tab6:
-    st.markdown("### Explainable replenishment intelligence")
-    st.markdown('<p class="section-note">Recommendations are calculated from recent sales velocity, reorder levels, lead time and a 25% safety buffer.</p>', unsafe_allow_html=True)
-    insight_left, insight_right = st.columns([1, 1.5])
-    with insight_left:
-        st.markdown("#### Decision summary")
-        for insight in insight_summary(products):
-            st.markdown(f"- {insight}")
-        st.caption("This is an explainable recommendation engine, not an autonomous purchasing decision. Verify supplier availability before ordering.")
-    with insight_right:
-        st.markdown("#### Risk-ranked SKUs")
-        risk_view = products.sort_values(["risk_score", "units_sold"], ascending=[False, False])[["product_name", "status", "risk_score", "stock_cover_days", "daily_demand", "suggested_order", "recommendation"]]
-        st.dataframe(
-            risk_view,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "risk_score": st.column_config.ProgressColumn("Risk score", min_value=0, max_value=100, format="%.1f"),
-                "stock_cover_days": st.column_config.NumberColumn("Stock cover (days)", format="%.1f"),
-                "daily_demand": st.column_config.NumberColumn("Daily demand", format="%.1f"),
-                "suggested_order": st.column_config.NumberColumn("Suggested order", format="%d"),
-            },
-        )
+    st.markdown("### AI Insights")
+    st.caption("Generate advice using product IDs, categories, stock, lead times and sales totals. These fields are sent to Google when you click Generate.")
+    import os
+    model_choice = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    snapshot = products[["product_id", "category", "stock", "reorder_level", "lead_time_days", "units_sold"]].copy()
+    signature = (lookback, model_choice, int(pd.util.hash_pandas_object(snapshot, index=False).sum()))
+    if st.button("Generate Gemini recommendations", disabled=snapshot.empty):
+        try:
+            with st.spinner("Generating recommendations…"):
+                st.session_state["gemini_advice"] = generate_recommendations(snapshot.to_dict("records"), lookback, model=model_choice)
+                st.session_state["gemini_signature"] = signature
+        except ValueError as exc:
+            st.error(str(exc))
+    if st.session_state.get("gemini_signature") == signature:
+        st.dataframe(pd.DataFrame(st.session_state["gemini_advice"]), width="stretch", hide_index=True)
+        st.caption("Review suggested quantities before purchasing. AI output can be inaccurate.")
 
 st.divider()
-st.caption("Replenishment logic: reorder point = average daily demand × lead time + reorder level; suggested order includes a 25% buffer.")
+st.caption("Stock alerts use reorder thresholds. Purchase suggestions are generated on demand by Gemini.")

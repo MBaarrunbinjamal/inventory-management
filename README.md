@@ -12,6 +12,14 @@ streamlit run inventory_app.py
 
 The app starts with realistic sample data. Products and transactions can also be uploaded from the sidebar as CSV files.
 
+## Gemini and automatic stock movements
+
+Put `GEMINI_API_KEY` in the project root `.env` file. `GEMINI_MODEL` is configurable and defaults to `gemini-2.5-flash`. Install updated dependencies with `python -m pip install -r requirements.txt`. Open **AI Insights** and click **Generate Gemini recommendations**. This sends product IDs, categories, stock, reorder levels, lead times and recent sales totals to Google. API usage may incur charges. Recommendations require human review.
+
+In MySQL mode a sale subtracts stock, while restock and return add stock. Editing or deleting a transaction reverses its previous movement and applies the new one where applicable. Insufficient stock is rejected. Existing stock is treated as the current balance, so historical transactions are not replayed. Reconcile any previously entered records before using edits or deletes.
+
+Run offline unit tests with `python -m unittest -v test_inventory`. These use a temporary SQLite adapter and mocked Gemini responses. Live MySQL concurrency and Gemini delivery require a separate local integration check.
+
 ## MySQL / WAMP setup
 
 1. Start WAMP and create a database called `inventory_db` in phpMyAdmin.
