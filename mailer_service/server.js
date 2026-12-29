@@ -45,7 +45,7 @@ function validEmail(value) {
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ success: true, service: "inventory-mailer", status: "ready" });
+  res.json({ success: true, service: "godown-mailer", status: "ready" });
 });
 
 app.post("/send-low-stock", async (req, res) => {
@@ -70,14 +70,14 @@ app.post("/send-low-stock", async (req, res) => {
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:720px;margin:auto;color:#102033">
-      <div style="background:#061321;color:#e8f7ff;padding:24px;border-radius:16px 16px 16px 5px">
-        <div style="color:#00e5ff;font-size:12px;font-weight:700;letter-spacing:2px">INVENTORY INTELLIGENCE</div>
+      <div style="background:#141414;color:#fff4cb;padding:24px;border-radius:16px 16px 16px 5px">
+        <div style="color:#ffc400;font-size:12px;font-weight:700;letter-spacing:2px">GODOWN</div>
         <h1 style="margin:10px 0 4px">Low-stock alert report</h1>
-        <p style="margin:0;color:#bdefff">Generated ${escapeHtml(generatedAt || new Date().toISOString())}</p>
+        <p style="margin:0;color:#ffe28a">Generated ${escapeHtml(generatedAt || new Date().toISOString())}</p>
       </div>
       <p style="font-size:16px;line-height:1.5">The following products need replenishment attention:</p>
       <table style="width:100%;border-collapse:collapse;font-size:14px">
-        <thead><tr style="background:#e8f7ff;text-align:left"><th style="padding:10px">Product</th><th style="padding:10px">Status</th><th style="padding:10px">Stock</th><th style="padding:10px">Reorder point</th><th style="padding:10px">Suggested order</th></tr></thead>
+        <thead><tr style="background:#fff4cb;text-align:left"><th style="padding:10px">Product</th><th style="padding:10px">Status</th><th style="padding:10px">Stock</th><th style="padding:10px">Reorder point</th><th style="padding:10px">Suggested order</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <p style="margin-top:24px;color:#64748b">Open the Streamlit dashboard to review and manage inventory.</p>
@@ -95,7 +95,7 @@ app.post("/send-low-stock", async (req, res) => {
   transporter.sendMail({
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to,
-      subject: `Inventory alert: ${products.length} SKU(s) need attention`,
+      subject: `GODOWN alert: ${products.length} SKU(s) need attention`,
       text: `Low-stock report generated ${generatedAt || new Date().toISOString()}. ${products.length} SKU(s) need attention.`,
       html,
     }).then(() => {
@@ -107,5 +107,5 @@ app.post("/send-low-stock", async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`Inventory mailer listening on http://localhost:${port}`);
+  console.log(`GODOWN mailer listening on http://localhost:${port}`);
 });

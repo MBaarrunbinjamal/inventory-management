@@ -44,7 +44,7 @@ class StockTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
-        self.db.executescript("CREATE TABLE products(product_id TEXT PRIMARY KEY, stock INTEGER); CREATE TABLE transactions(transaction_id INTEGER PRIMARY KEY, transaction_date TEXT, product_id TEXT, type TEXT, quantity INTEGER, unit_price REAL); INSERT INTO products VALUES ('A', 10), ('B', 5);")
+        self.db.executescript("CREATE TABLE products(product_id TEXT PRIMARY KEY, stock INTEGER); CREATE TABLE transactions(transaction_id INTEGER PRIMARY KEY, transaction_date TEXT, product_id TEXT, type TEXT, quantity INTEGER, unit_price REAL); CREATE TABLE warehouse_stock(product_id TEXT, quantity INTEGER); CREATE TABLE purchase_orders(order_id INTEGER PRIMARY KEY, receipt_transaction_id INTEGER); INSERT INTO products VALUES ('A', 10), ('B', 5);")
         self.connect = lambda: Connection(self.db)
 
     def tearDown(self):

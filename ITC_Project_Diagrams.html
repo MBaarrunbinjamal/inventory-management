@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory System | ITC Diagrams</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eef5;color:#17283d;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+main{max-width:1080px;margin:28px auto;padding:0 18px}section{background:white;padding:34px 40px;margin:0 0 20px;border:1px solid #d5dfe9;border-radius:12px}
+h1,h2,h3{line-height:1.18;color:#10253c}h1{font-size:36px;margin:12px 0}h2{font-size:26px;margin:0 0 10px}h3{font-size:18px;margin:20px 0 8px}
+.kicker{color:#08738a;letter-spacing:2px;font-size:12px;font-weight:700}.sub{color:#465d73;margin:0 0 18px}
+svg{width:100%;height:auto;display:block;margin:16px 0;background:#f5f8fc;border:1px solid #d8e3ed;border-radius:10px}
+svg text{font-family:Arial,sans-serif;fill:#19324b;font-size:16px}svg .box{fill:#fff;stroke:#267c98;stroke-width:1.7}svg .edge{fill:none;stroke:#39728e;stroke-width:2}svg .small{font-size:13px;fill:#435e72}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{text-align:left;border:1px solid #ccd9e5;padding:8px 12px}th{background:#eaf3f9}code{font-family:Consolas,monospace;background:#edf3f8;padding:2px 5px;border-radius:4px}
+button{background:#126780;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer} .note{font-size:14px;color:#475e73}
+@media print{body{background:white}main{margin:0;padding:0;max-width:none}section{border:0;border-radius:0;margin:0;padding:18px 8px;break-after:page}section:last-child{break-after:auto}button{display:none}svg,table{break-inside:avoid}@page{size:A4 landscape;margin:12mm}}
+</style>
+</head>
+<body><main>
+<section>
+<div class="kicker">UIT ITC · SEMESTER PROJECT 13</div>
+<h1>GODOWN — Inventory Management</h1>
+<p class="sub">Diagram collection for the technical report, presentation and viva.</p>
+<button onclick="window.print()">Print / Save as PDF</button>
+<h3>Diagram index</h3>
+<ol>
+<li>System architecture and technology stack</li><li>Database entity relationship diagram</li>
+<li>Application data flow and CRUD</li><li>Stock movement processing</li>
+<li>Gemini recommendation flow</li><li>Email notification and HTTP communication</li>
+<li>Boolean logic gates and truth tables</li><li>Hardware and software layers</li>
+<li>Number systems and digital representation</li><li>Interface navigation</li>
+</ol>
+<p class="note">Each page can be printed or captured as an image for the report. Labels reflect the local prototype configuration.</p>
+</section>
+<section><div class="kicker">FIGURE 01</div><h2>System architecture</h2><p class="sub">The browser displays Streamlit views. Python handles inventory logic and connects to the database and external services.</p><div id="architecture"></div></section>
+<section><div class="kicker">FIGURE 02</div><h2>Database ERD</h2><p class="sub">One product can have many transactions. Each transaction references one product.</p><div id="erd"></div>
+<p class="note">PK means primary key. FK means foreign key. The relationship uses products.product_id and transactions.product_id.</p></section>
+<section><div class="kicker">FIGURE 03</div><h2>Application data flow</h2><p class="sub">The dashboard combines persisted records with calculated metrics and displays the results.</p><div id="dataflow"></div></section>
+<section><div class="kicker">FIGURE 04</div><h2>CRUD operations</h2><p class="sub">Manage Data uses MySQL to create, read, update and delete records.</p><div id="crud"></div></section>
+<section><div class="kicker">FIGURE 05</div><h2>Stock movement processing</h2><p class="sub">The stock change and ledger change commit together. Editing reverses the old movement before applying the new movement.</p><div id="stock"></div>
+<table><tr><th>Movement</th><th>Stock effect</th></tr><tr><td>Sale</td><td>Subtract quantity</td></tr><tr><td>Restock</td><td>Add quantity</td></tr><tr><td>Return</td><td>Add quantity</td></tr></table></section>
+<section><div class="kicker">FIGURE 06</div><h2>Gemini recommendation flow</h2><p class="sub">The user requests advice in AI Insights. The app validates the returned recommendations before displaying them.</p><div id="ai"></div>
+<p class="note">Input includes product IDs, categories, stock, reorder levels, lead times and recent units sold. The model can produce inaccurate advice. A manager reviews it before ordering.</p></section>
+<section><div class="kicker">FIGURE 07</div><h2>Email notification flow</h2><p class="sub">The local mailer accepts a job and sends it through SMTP. The dashboard can request the job status.</p><div id="mail"></div>
+<p class="note">Queued means accepted by the local service. Sent means SMTP accepted the message. Inbox delivery needs separate confirmation. The queue and status are held in memory.</p></section>
+<section><div class="kicker">FIGURE 08</div><h2>HTTP request and response</h2><p class="sub">The mailer uses JSON over HTTP on localhost. Gemini uses HTTPS over the internet.</p><div id="http"></div>
+<table><tr><th>Service</th><th>Default address</th></tr><tr><td>Streamlit</td><td>localhost:8501</td></tr><tr><td>MySQL</td><td>localhost:3306</td></tr><tr><td>Node mailer</td><td>localhost:3001</td></tr></table></section>
+<section><div class="kicker">FIGURE 09</div><h2>Boolean logic: stock alert</h2><p class="sub">A is true when stock is at or below the reorder level. B is true when stock is at or below the calculated reorder point. Alert = A OR B.</p><div id="orGate"></div>
+<table><tr><th>A</th><th>B</th><th>Alert</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></section>
+<section><div class="kicker">FIGURE 10</div><h2>Boolean logic: sale eligibility</h2><p class="sub">For a valid positive quantity, A means the product exists and B means enough stock is available. The sale can proceed when A AND B is true.</p><div id="andGate"></div>
+<table><tr><th>A</th><th>B</th><th>Proceed</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></section>
+<section><div class="kicker">FIGURE 11</div><h2>Hardware and software layers</h2><p class="sub">The operating system manages hardware resources used by the application runtimes and database.</p><div id="layers"></div></section>
+<section><div class="kicker">FIGURE 12</div><h2>Digital data representation</h2><p class="sub">The same integer can use different number systems.</p>
+<table><tr><th>System</th><th>Base</th><th>Value</th></tr><tr><td>Decimal</td><td>10</td><td>255</td></tr><tr><td>Binary</td><td>2</td><td>11111111</td></tr><tr><td>Octal</td><td>8</td><td>377</td></tr><tr><td>Hexadecimal</td><td>16</td><td>FF</td></tr></table>
+<h3>Worked examples</h3><p>42 = 32 + 8 + 2 = binary 101010 = octal 52 = hexadecimal 2A.</p>
+<p>An uncompressed 100 × 100 RGB image at 8 bits per channel needs 100 × 100 × 3 = 30,000 bytes of pixel data. One byte contains eight bits.</p>
+<p>Product names are text encoded using a character encoding such as UTF-8. Numeric fields represent quantities and prices.</p></section>
+<section><div class="kicker">FIGURE 13</div><h2>Interface navigation</h2><p class="sub">Each view supports a different inventory task.</p><div id="views"></div></section>
+</main>
+<script>
+const ns='http://www.w3.org/2000/svg';
+function diagram(id, nodes, edges, height=340){
+ const el=document.getElementById(id), s=document.createElementNS(ns,'svg');
+ s.setAttribute('viewBox','0 0 940 '+height);s.setAttribute('role','img');s.setAttribute('aria-label',id+' diagram');
+ s.innerHTML='<defs><marker id="arrow-'+id+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#39728e"/></marker></defs>';
+ for(const d of edges){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('class','edge');p.setAttribute('marker-end','url(#arrow-'+id+')');s.append(p)}
+ for(const [x,y,w,h,lines] of nodes){
+  const r=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x,y,width:w,height:h,rx:9,'class':'box'}))r.setAttribute(k,v);s.append(r);
+  const t=document.createElementNS(ns,'text');t.setAttribute('text-anchor','middle');t.setAttribute('x',x+w/2);t.setAttribute('y',y+h/2-(lines.length-1)*10+5);
+  lines.forEach((line,i)=>{const span=document.createElementNS(ns,'tspan');span.setAttribute('x',x+w/2);span.setAttribute('dy',i?20:0);span.textContent=line;t.append(span)});s.append(t);
+ }el.append(s);
+}
+diagram('architecture',[[330,12,280,54,['User / Browser']],[330,96,280,54,['Streamlit interface']],[330,180,280,54,['Python application logic']],[20,285,260,64,['MySQL / WAMP','localhost:3306']],[340,285,260,64,['Gemini API','HTTPS / JSON']],[660,285,260,64,['Node mailer','HTTP / SMTP']]],['M470 66 V96','M470 150 V180','M470 234 V258 H150 V285','M470 234 V285','M470 258 H790 V285'],365);
+diagram('erd',[[30,25,360,54,['products']],[30,90,360,195,['PK product_id','product_name, category','stock, reorder_level','lead_time_days, unit_price']],[550,25,360,54,['transactions']],[550,90,360,195,['PK transaction_id','FK product_id','transaction_date, type','quantity, unit_price']]],['M390 145 H550'],310);
+for(const [label,x] of [['1',405],['N',530]]){
+ const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',135);t.setAttribute('text-anchor','middle');t.textContent=label;document.querySelector('#erd svg').append(t);
+}
+diagram('dataflow',[[20,110,180,65,['User input']],[250,110,190,65,['Streamlit']],[490,110,190,65,['Python logic']],[730,20,190,65,['MySQL / CSV']],[730,150,190,65,['Metrics / alerts']],[490,245,190,65,['Dashboard output']]],['M200 142 H250','M440 142 H490','M680 125 H705 V52 H730','M680 160 H730','M825 215 V235 H585 V245'],330);
+diagram('crud',[[20,115,180,65,['Manage Data']],[250,115,190,65,['Validate input']],[490,115,190,65,['Python query']],[730,115,190,65,['MySQL']],[490,245,190,65,['Refresh view']]],['M200 147 H250','M440 147 H490','M680 147 H730','M825 180 V277 H680'],330);
+diagram('stock',[[20,25,200,60,['Transaction input']],[270,25,200,60,['Read current record','if editing']],[520,25,200,60,['Calculate net change']],[740,125,180,60,['Check stock']],[520,240,200,60,['Write stock + ledger']],[270,240,200,60,['Commit']],[20,240,200,60,['Rollback on error']]],['M220 55 H270','M470 55 H520','M720 55 H830 V125','M830 185 V270 H720','M520 270 H470','M740 155 H120 V240'],325);
+diagram('ai',[[20,100,190,65,['AI Insights','Generate request']],[260,100,190,65,['Selected inventory','fields']],[500,100,190,65,['Gemini API','HTTPS / JSON']],[740,100,180,65,['Validate response']],[500,230,190,65,['Display advice']]],['M210 132 H260','M450 132 H500','M690 132 H740','M830 165 V262 H690'],315);
+diagram('mail',[[20,30,200,60,['User requests report']],[270,30,200,60,['Python JSON POST']],[520,30,200,60,['Express queue']],[740,145,180,60,['Nodemailer']],[520,245,200,60,['SMTP provider']],[270,245,200,60,['Recipient inbox']]],['M220 60 H270','M470 60 H520','M720 60 H830 V145','M830 205 V275 H720','M520 275 H470'],325);
+diagram('http',[[40,100,270,80,['Streamlit / Python']],[620,100,280,80,['Node mailer :3001']]],['M310 115 H620','M620 165 H310'],240);
+diagram('layers',[[265,10,410,50,['Browser / Streamlit interface']],[265,77,410,50,['Python and Node.js runtimes']],[265,144,410,50,['Windows / WAMPServer']],[265,211,410,50,['CPU, RAM, storage and I/O']]],['M470 60 V77','M470 127 V144','M470 194 V211'],278);
+diagram('views',[[25,25,260,60,['Overview']],[340,25,260,60,['Inventory & Alerts']],[655,25,260,60,['Sales Analysis']],[25,145,260,60,['Transactions']],[340,145,260,60,['Manage Data']],[655,145,260,60,['AI Insights']]],[],225);
+function gate(id,kind){
+ const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 940 210');s.setAttribute('role','img');s.setAttribute('aria-label',kind+' gate diagram');
+ const shape=kind==='OR'?'M350 30 Q430 30 500 105 Q430 180 350 180 Q395 105 350 30 Z':'M350 30 H420 A75 75 0 0 1 420 180 H350 Z';
+ s.innerHTML='<g fill="none" stroke="#39728e" stroke-width="2"><path d="M160 70 H370 M160 140 H370 M500 105 H745"/><path d="'+shape+'" fill="#e2f3fa" stroke="#267c98"/></g><text x="120" y="75">A</text><text x="120" y="145">B</text><text x="415" y="110" text-anchor="middle">'+kind+'</text><text x="755" y="110">Output</text>';
+ document.getElementById(id).append(s);
+}
+gate('orGate','OR');gate('andGate','AND');
+// Add request and response labels to the communication diagram.
+const hs=document.querySelector('#http svg');
+for(const [label,y] of [['POST /send-low-stock (JSON)',100],['202 Accepted / job ID',190]]){
+ const t=document.createElementNS(ns,'text');t.setAttribute('x','465');t.setAttribute('y',y);t.setAttribute('text-anchor','middle');t.setAttribute('class','small');t.textContent=label;hs.append(t);
+}
+</script>
+</body></html>

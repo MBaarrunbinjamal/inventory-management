@@ -1,8 +1,8 @@
 {
-  "name": "inventory-mailer-service",
+  "name": "godown-mailer-service",
   "version": "1.0.0",
   "private": true,
-  "description": "Nodemailer notification service for the inventory dashboard",
+  "description": "Nodemailer notification service for GODOWN",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

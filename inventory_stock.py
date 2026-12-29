@@ -1,4 +1,5 @@
 """Atomic stock movements for MySQL inventory transactions."""
+from inventory_admin import allocated
 
 EFFECT = {"sale": -1, "restock": 1, "return": 1}
 
@@ -25,6 +26,9 @@ def change_transaction(connect, action, *, transaction_id=None, date=None, produ
             old = cursor.fetchone()
             if not old:
                 raise ValueError("Transaction not found.")
+            cursor.execute("SELECT order_id FROM purchase_orders WHERE receipt_transaction_id=%s", (transaction_id,))
+            if cursor.fetchone():
+                raise ValueError("Purchase order receipts cannot be edited or deleted.")
             changes[old["product_id"]] = -movement(old["type"], old["quantity"])
         if action != "delete":
             changes[product_id] = changes.get(product_id, 0) + new_delta
@@ -32,8 +36,8 @@ def change_transaction(connect, action, *, transaction_id=None, date=None, produ
         for pid in sorted(changes):
             cursor.execute("SELECT stock FROM products WHERE product_id=%s FOR UPDATE", (pid,))
             row = cursor.fetchone()
-            if row is None or int(row["stock"]) + changes[pid] < 0:
-                raise ValueError("Product missing or insufficient stock.")
+            if row is None or int(row["stock"]) + changes[pid] < allocated(cursor, pid):
+                raise ValueError("Product missing or insufficient unallocated stock. Release warehouse allocations first.")
             cursor.execute("UPDATE products SET stock=stock+%s WHERE product_id=%s", (changes[pid], pid))
         if action == "create":
             cursor.execute("INSERT INTO transactions (transaction_date, product_id, type, quantity, unit_price) VALUES (%s,%s,%s,%s,%s)", (date, product_id, kind, int(quantity), price))
